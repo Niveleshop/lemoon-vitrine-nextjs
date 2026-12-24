@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
+import { AccountLink } from '@/components/account-link';
 import { getConfig } from '@/lib/lemoon';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,6 +19,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {config?.store.name ?? 'Minha loja'}
           </Link>
           <nav>
+            <AccountLink />
             <Link href="/carrinho">Carrinho</Link>
           </nav>
         </header>

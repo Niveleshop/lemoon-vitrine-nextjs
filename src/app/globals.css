@@ -16,3 +16,8 @@ a { color: inherit; }
 .button:disabled { opacity: 0.6; cursor: wait; }
 .row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .error { color: #b42318; }
+.header nav { display: flex; gap: 16px; }
+.form { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.form input { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; }
+.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }

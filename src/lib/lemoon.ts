@@ -69,7 +69,7 @@ async function call<T>(path: string, init?: RequestInit & { revalidate?: number 
     headers: { accept: 'application/json', ...(rest.body ? { 'content-type': 'application/json' } : {}), ...rest.headers },
     ...(revalidate !== undefined ? { next: { revalidate } } : { cache: 'no-store' }),
   });
-  const data = await res.json().catch(() => ({}));
+  const data = res.status === 204 ? {} : await res.json().catch(() => ({}));
   if (!res.ok) throw new LemoonError(Array.isArray(data.message) ? data.message.join(', ') : (data.message ?? 'Erro na API da Lemoon'), res.status);
   return data as T;
 }
@@ -91,5 +91,32 @@ export const setCartItem = (cartId: string, offerId: string, quantity: number) =
 /** O checkout é o da Lemoon: o cliente paga lá e volta para esta vitrine pela página do pedido. */
 export const checkoutUrl = (cartId: string) =>
   `${STORE_URL}/checkout?carrinho=${encodeURIComponent(cartId)}&voltar=${encodeURIComponent(`${SITE_URL}/`)}`;
+
+/**
+ * Área do cliente (login sem senha): o cliente pede um código no e-mail usado nas compras e
+ * troca por uma sessão de 30 dias. A sessão vai no cabeçalho X-Customer-Token.
+ */
+export interface Account {
+  customer: { name: string; email: string; phone: string | null; document: string | null } | null;
+  addresses: unknown[];
+  orders: {
+    id: string;
+    number: number;
+    status: string;
+    totalCents: number;
+    createdAt: string;
+    linkToken: string;
+    items: { name: string; quantity: number }[];
+    packages: { status: string; trackingCode: string | null; trackingUrl: string | null }[];
+  }[];
+}
+export const requestLoginCode = (email: string) => call<{ sent: boolean }>('/account/code', { method: 'POST', body: JSON.stringify({ email }) });
+export const createSession = (email: string, code: string) =>
+  call<{ sessionToken: string; expiresAt: string }>('/account/session', { method: 'POST', body: JSON.stringify({ email, code }) });
+export const getAccount = (token: string) => call<Account>('/account', { headers: { 'x-customer-token': token } });
+export const getAccountName = (token: string) => call<{ firstName: string | null }>('/account/me', { headers: { 'x-customer-token': token } });
+export const logout = (token: string) => call<void>('/account/logout', { method: 'POST', headers: { 'x-customer-token': token } });
+/** Página do pedido na loja da Lemoon (rastreio, pagamento, nota). */
+export const orderUrl = (order: { id: string; linkToken: string }) => `${STORE_URL}/pedido/${order.id}?k=${encodeURIComponent(order.linkToken)}`;
 
 export const money = (cents: number) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

@@ -21,12 +21,16 @@ Guia completo: https://www.uselemoon.com.br/desenvolvedores/guias/vitrine-extern
 | `src/app/page.tsx` | Vitrine com busca e paginação (cache de 60 s) |
 | `src/app/p/[id]/page.tsx` | Página do produto com a melhor oferta (buybox) |
 | `src/app/carrinho/page.tsx` | Carrinho e o botão **Finalizar compra** |
+| `src/app/entrar/page.tsx` | Login do cliente sem senha: código de 6 dígitos no e-mail usado nas compras |
+| `src/app/minha-conta/page.tsx` | Área do cliente: pedidos, situação e link para a página do pedido na loja |
+| `src/lib/session.ts` | Guarda a sessão do cliente (30 dias) neste navegador |
 
 ## Regras importantes
 
 - **Preço, frete e desconto** vêm sempre do servidor da Lemoon. Nunca calcule o total para cobrar.
 - **Cartão** não passa pela vitrine: o checkout é o da Lemoon.
 - **Sem chave de API no navegador**: a API pública da loja não usa chave.
+- **Login do cliente**: a sessão vai no cabeçalho `X-Customer-Token`. No sandbox, o código chega na caixa **Sandbox: testes → E-mails de teste** do painel (nenhum e-mail sai de lá).
 - O navegador só consegue chamar a API se o endereço da vitrine estiver liberado no painel da loja. Chamadas feitas no servidor (componentes de servidor do Next) não dependem disso.
 - **Checkout**: `https://{loja}/checkout?carrinho={id}&voltar={endereço desta vitrine}`. Depois da compra, a página do pedido mostra **Voltar para a loja**, se o endereço de volta estiver liberado.
 
